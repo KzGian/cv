@@ -1042,25 +1042,25 @@ window.addEventListener("afterprint", () => render(lang, "swap"));
 function renderATS() {
   const t = v => (v && typeof v === "object" && "en" in v) ? v[lang] : v;
   const plain = s => String(s).replace(/<[^>]+>/g, "");
-  const H = { summary: T("Summary", "Perfil"), projects: T("Selected projects", "Proyectos destacados") };
+  const H = { summary: T("Summary", "Perfil") };
   document.documentElement.lang = lang;
   document.title = "Gianfranco Casetta - CV";
   document.querySelectorAll("style").forEach(s => s.remove()); /* drop the designed layout; font links stay */
   document.body.className = "ats-body";
   document.body.innerHTML = `<style>
-    @page { size: A4; margin: 14mm 16mm; }
+    @page { size: A4; margin: 8mm 14mm 7mm; }
     html, body.ats-body { background: #fff !important; color: #1a1a1a; padding: 0 !important; margin: 0; }
-    .ats { font: 10.5pt/1.45 "IBM Plex Sans", Arial, sans-serif; max-width: 180mm; margin: 0 auto; }
+    .ats { font: 10pt/1.3 "IBM Plex Sans", Arial, sans-serif; max-width: 180mm; margin: 0 auto; }
     .ats * { font-family: "IBM Plex Sans", Arial, sans-serif !important; } /* only standard TrueType text, no display fonts */
-    .ats h1 { font: 600 20pt/1.1 "IBM Plex Sans", Arial, sans-serif; margin: 0; color: #10201c; }
+    .ats h1 { font: 600 18pt/1.1 "IBM Plex Sans", Arial, sans-serif; margin: 0; color: #10201c; }
     .ats .role { font-weight: 600; margin: 2pt 0 4pt; color: #10201c; }
-    .ats .contact { margin: 0 0 8pt; }
+    .ats .contact { margin: 0 0 4pt; }
     .ats h2 { font: 600 11.5pt/1.2 "IBM Plex Sans", Arial, sans-serif; text-transform: uppercase; letter-spacing: .04em;
-      color: #10201c; border-bottom: 1.5pt solid #b8a4ff; padding-bottom: 2pt; margin: 12pt 0 5pt; }
-    .ats h3 { font-size: 10.5pt; margin: 7pt 0 0; }
+      color: #10201c; border-bottom: 1.5pt solid #b8a4ff; padding-bottom: 1.5pt; margin: 7pt 0 3pt; }
+    .ats h3 { font-size: 10pt; margin: 5pt 0 0; }
     .ats p { margin: 0 0 3pt; }
     .ats ul { margin: 2pt 0 0; padding-left: 14pt; }
-    .ats li { margin: 0 0 2pt; }
+    .ats li { margin: 0 0 1pt; }
     .ats strong { font-weight: 600; }
     .ats .plain { list-style: none; padding: 0; }
     .ats .ats-job { break-inside: avoid-page; }
@@ -1079,14 +1079,12 @@ function renderATS() {
       <ul>${j.tasks.map(x => `<li>${t(x)}</li>`).join("")}</ul></div>`).join("")}
     <h2>${t(CV.h.skills)}</h2>
     <ul class="plain">${CV.skills.map(g => `<li><strong>${t(g.name)}:</strong> ${g.tags.map(x => plain(t(x))).join(", ")}</li>`).join("")}</ul>
-    <h2>${t(H.projects)}</h2>
-    <ul>${CV.projects.map(p => `<li><strong>${t(p.title)}:</strong> ${t(p.line)}</li>`).join("")}</ul>
     <h2>${t(CV.h.certs)}</h2>
     <ul>${CV.certs.map(c => `<li>${c.name} | ${t(c.by)}</li>`).join("")}</ul>
     <h2>${t(CV.h.edu)}</h2>
     <ul class="plain"><li>${t(CV.edu.name)} | ${t(CV.edu.by)}</li></ul>
     <h2>${t(CV.h.langs)}</h2>
-    <ul class="plain">${CV.langs.map(l => `<li>${t(l.name)}: ${t(l.level)}</li>`).join("")}</ul>
+    <p>${CV.langs.map(l => `${t(l.name)}: ${t(l.level)}`).join(" | ")}</p>
   </main>`;
 }
 
