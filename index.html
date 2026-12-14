@@ -137,6 +137,8 @@ section { display: flex; flex-direction: column; gap: 12px; }
 .job.now::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .job.now::after { border: 1px solid var(--accent); animation: ping 2.4s ease-out infinite; }
 @keyframes ping { 0% { transform: scale(1); opacity: .8; } 70%, 100% { transform: scale(3.2); opacity: 0; } }
+.job.now.off::after, .hero-off .cue i { animation-play-state: paused; } /* looping animations idle while off screen */
+.scrolled .cue i { animation: none; } /* the scroll hint has done its job after the first scroll: it stays as a static line */
 .job h3 { font: 700 15px/1.25 var(--display); }
 .meta { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
 .meta b { font-weight: 600; font-size: 13px; }
@@ -580,6 +582,7 @@ const KEYS = {
 /* Project diagrams: conceptual only (stages, environments, account boundaries), drawn in the active palette. */
 const DIAG = (() => {
   const esc = s => s.replace(/&/g, "&amp;");
+  let mid = "dh"; /* marker id, unique per diagram so the page has no duplicate ids */
   const box = (x, y, w, h, title, sub, hot) => `
     <g class="d-box${hot ? " hot" : ""}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/>
     <text class="d-t" x="${x + w / 2}" y="${y + (sub ? h / 2 - 3 : h / 2 + 5)}">${esc(title)}</text>
@@ -588,13 +591,14 @@ const DIAG = (() => {
     <g class="d-zone"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/>
     <text class="d-z" x="${x + 14}" y="${y + 22}">${esc(label)}</text></g>`;
   const arrow = (x1, y1, x2, y2, label, dy = -8) => `
-    <g class="d-arrow"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#dh)"/>
+    <g class="d-arrow"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#${mid})"/>
     ${label ? `<text class="d-l" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + dy}">${esc(label)}</text>` : ""}</g>`;
   const svg = (inner, label) => `<svg viewBox="0 0 640 260" role="img" aria-label="${esc(label)}">
-    <defs><marker id="dh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="d-head"/></marker></defs>${inner}</svg>`;
+    <defs><marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="d-head"/></marker></defs>${inner}</svg>`;
   const L = (en, es) => (lang === "es" ? es : en);
   return {
     delivery: () => {
+      mid = "dh-delivery";
       const st = [[L("Propose", "Proponer"), "pull request"], [L("Verify", "Verificar"), L("security + lint", "seguridad + lint")],
         [L("Approve", "Aprobar"), L("change mgmt", "gestión cambios")], [L("Apply", "Aplicar"), L("gated", "con compuerta")], [L("Record", "Registrar"), L("evidence", "evidencia")]];
       let g = "";
@@ -609,6 +613,7 @@ const DIAG = (() => {
       return svg(g, L("Change delivery flow: propose, verify, approve, apply, record", "Flujo de entrega: proponer, verificar, aprobar, aplicar, registrar"));
     },
     mlops: () => {
+      mid = "dh-mlops";
       let g = zone(440, 8, 196, 116, L("Non-production account", "Cuenta no productiva"))
         + zone(440, 136, 196, 116, L("Production account", "Cuenta productiva"))
         + box(8, 94, 116, 72, L("Model repo", "Repo ML"), L("notebook + config", "notebook + config"))
@@ -621,6 +626,7 @@ const DIAG = (() => {
       return svg(g, L("MLOps flow from model repository to stage and production accounts", "Flujo MLOps del repositorio del modelo a las cuentas de stage y producción"));
     },
     scoring: () => {
+      mid = "dh-scoring";
       let g = zone(8, 8, 250, 244, L("Payments account · PCI scope", "Cuenta de pagos · alcance PCI"))
         + zone(330, 8, 302, 244, L("ML account", "Cuenta de ML"))
         + box(40, 160, 186, 72, L("Payment flow", "Flujo de pagos"), L("transaction", "transacción"))
@@ -643,13 +649,14 @@ const gridCanvas = Object.assign(document.createElement("canvas"), { className: 
 gridCanvas.setAttribute("aria-hidden", "true");
 const sheet = document.getElementById("sheet");
 const bar = document.querySelector(".bar");
-let tl = null, fx = null, lang = "en";
+let tl = null, fx = null, lang = "en", jobIO = null;
 
 /* Wheel stepping: each wheel gesture glides to the next stop (a section or a role start).
    A block taller than the screen is crossed a page at a time. Touch and keys scroll natively. */
 let stepping = false, lastWheel = 0, stepEnd = 0;
 const barH = () => bar.getBoundingClientRect().height + 16;
-const yOf = el => el.getBoundingClientRect().top + window.scrollY;
+/* layout position, ignoring transforms: a card mid-reveal (translateY) still yields its resting stop */
+const yOf = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
 const canStep = () => canMove && !!window.ScrollToPlugin;
 function scrollToY(y, duration = 1) {
   if (!canStep()) return window.scrollTo({ top: y, behavior: reduced ? "auto" : "smooth" });
@@ -666,9 +673,15 @@ const go = (id, center) => {
 };
 function stops() {
   const max = document.documentElement.scrollHeight - innerHeight, off = barH();
-  const ys = [0, max, ...[...document.querySelectorAll("#work, .job:not(:first-child), #projects, #certs, #contact")].map(el => yOf(el) - off)]
+  const ys = [0, max, ...[...document.querySelectorAll("#work, .job:not(:first-child), #projects, .proj-card:not(:first-child), #certs, #contact")].map(el => yOf(el) - off)]
     .map(y => Math.round(Math.min(max, Math.max(0, y)))).sort((a, b) => a - b);
-  return ys.filter((y, i) => i === 0 || y - ys[i - 1] > 80);
+  /* merge stops closer than 80px; the page end always survives so the last wheel step reaches the bottom */
+  const out = [];
+  for (const y of ys) {
+    if (out.length && y - out[out.length - 1] <= 80) { if (y === max) out[out.length - 1] = max; }
+    else out.push(y);
+  }
+  return out;
 }
 function step(dir) {
   const pts = stops(), y = Math.round(window.scrollY), vh = innerHeight;
@@ -764,21 +777,14 @@ sheet.addEventListener("keydown", e => {
 });
 bar.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); });
 document.getElementById("who").dataset.go = "top";
-document.addEventListener("pointermove", e => {
-  const n = e.pointerType === "mouse" && document.querySelector(".name.live");
-  if (!n) return;
-  const R = n.firstElementChild.offsetHeight * 1.4;
-  n.querySelectorAll(".c").forEach(c => {
-    const r = c.getBoundingClientRect();
-    const d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
-    c.style.setProperty("--k", Math.max(0, 1 - d / R).toFixed(3));
-  });
-});
+addEventListener("scroll", () => document.documentElement.classList.add("scrolled"), { passive: true, once: true });
+/* The name reacting to the pointer runs inside the header frame loop (liveGrid): one read pass, one write pass per frame. */
 
 function intro() {
   const focus = document.querySelector(".role span");
   const nr = document.querySelector(".name").getBoundingClientRect(), cr = gridCanvas.getBoundingClientRect();
   gridCanvas.ping(nr.left - cr.left + 40, nr.top - cr.top + nr.height / 2);
+  if (gridCanvas.kick) gridCanvas.kick();
   tl = gsap.timeline({ defaults: { ease: "power3.out", duration: .6 }, onComplete: settle });
   tl.from(".name .c", { yPercent: 120, duration: .9, stagger: .025, ease: "power4.out" })
     .from(".role b", { autoAlpha: 0, x: -16 }, "-=.55");
@@ -916,6 +922,12 @@ function render(next, mode) {
   document.querySelectorAll("[data-pdf]").forEach(a => { a.href = `Gianfranco-Casetta-CV-${lang.toUpperCase()}.pdf`; });
   if (!document.querySelector(".bar .pdf").hidden) document.querySelectorAll(".foot .pdf").forEach(a => { a.hidden = false; });
   sheet.querySelector(".head").prepend(gridCanvas);
+  const now = sheet.querySelector(".job.now");
+  if (now && "IntersectionObserver" in window) {
+    if (jobIO) jobIO.disconnect();
+    jobIO = new IntersectionObserver(([e]) => e.target.classList.toggle("off", !e.isIntersecting));
+    jobIO.observe(now);
+  }
   if (canMove) fx = gsap.context(() => { if (animate) intro(); scrollFx(); });
 }
 
@@ -923,7 +935,7 @@ function render(next, mode) {
 (function liveGrid() {
   const ctx = gridCanvas.getContext("2d");
   const STEP = 18, OFF = 13;
-  let w = 0, h = 0, cw = 0, ch = 0, px = -999, py = -999, last = 0;
+  let w = 0, h = 0, last = 0;
   const ripples = [];
   gridCanvas.ping = (x, y) => ripples.push({ x, y, t: performance.now() });
   const packets = [0, 1, 2, 3, 4, 5].map(() => ({ x: 0, y: 0, v: 0, wait: Math.random() * 3 }));
@@ -962,27 +974,70 @@ function render(next, mode) {
     ctx.fillStyle = gridColor;
   }
   function size() {
-    const r = gridCanvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
-    if (!r.width) return;
-    w = r.width; h = r.height; cw = gridCanvas.clientWidth; ch = gridCanvas.clientHeight;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    w = gridCanvas.clientWidth; h = gridCanvas.clientHeight;
+    if (!w) return;
     gridCanvas.width = Math.round(w * d); gridCanvas.height = Math.round(h * d);
     ctx.setTransform(d, 0, 0, d, 0, 0);
   }
+
+  /* Pointer: the handler only stores coordinates; all layout reads happen once per frame. */
+  let cx = -1e4, cy = -1e4, mouse = false, moved = false;
+  document.addEventListener("pointermove", e => { cx = e.clientX; cy = e.clientY; mouse = e.pointerType === "mouse"; moved = true; kick(); }, { passive: true });
+  document.addEventListener("pointerleave", () => { cx = cy = -1e4; moved = true; });
+
+  /* Name letters: positions are measured in one batch (only when the pointer or the page moved), then written in one batch. */
+  let nameEl = null, letters = [], lastSY = -1;
+  function nameReads() {
+    const n = mouse ? document.querySelector(".name.live") : null;
+    if (n !== nameEl) { nameEl = n; letters = n ? [...n.querySelectorAll(".c")].map(el => ({ el, x: 0, y: 0, k: -1 })) : []; moved = true; }
+    if (!nameEl || (!moved && scrollY === lastSY)) return false;
+    lastSY = scrollY;
+    const R = nameEl.firstElementChild.offsetHeight * 1.4;
+    for (const L of letters) { const r = L.el.getBoundingClientRect(); L.x = r.left + r.width / 2; L.y = r.top + r.height / 2; }
+    for (const L of letters) L.next = Math.round(Math.max(0, 1 - Math.hypot(cx - L.x, cy - L.y) / R) * 100) / 100;
+    return true;
+  }
+  function nameWrites() {
+    for (const L of letters) if (L.next !== L.k) { L.k = L.next; L.el.style.setProperty("--k", L.k); }
+  }
+
+  /* The loop only runs while the header is on screen. */
+  let visible = true, running = false, rect = null;
+  function kick() { if (!running && visible && !reduced) { running = true; last = 0; requestAnimationFrame(frame); } }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      document.documentElement.classList.toggle("hero-off", !visible);
+      if (visible) kick();
+    }).observe(gridCanvas);
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(size).observe(gridCanvas);
+
   function frame(now) {
+    if (!visible || !gridCanvas.isConnected) { running = false; return; }
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-    if (gridCanvas.isConnected && (gridCanvas.clientWidth !== cw || gridCanvas.clientHeight !== ch)) size();
-    const r = gridCanvas.getBoundingClientRect();
-    if (r.bottom < 0) { requestAnimationFrame(frame); return; } /* off screen: skip drawing */
+    /* read phase */
+    rect = gridCanvas.getBoundingClientRect();
+    const px = cx - rect.left, py = cy - rect.top;
+    const lettersDirty = nameReads();
+    moved = false;
+    /* write phase */
+    if (lettersDirty) nameWrites();
+    if (!w) size();
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = gridColor;
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i], age = (now - rp.t) / 1000;
       if (age > 1.8) { ripples.splice(i, 1); continue; }
-      const rad = age * 520, fade = 1 - age / 1.8;
-      for (let x = OFF; x < w; x += STEP) for (let y = OFF; y < h; y += STEP) {
+      const rad = age * 520, fade = 1 - age / 1.8, band = 28;
+      /* only visit the dots inside the ring's bounding box */
+      const xa = Math.max(OFF, OFF + STEP * Math.ceil((rp.x - rad - band - OFF) / STEP)), xb = Math.min(w, rp.x + rad + band);
+      const ya = Math.max(OFF, OFF + STEP * Math.ceil((rp.y - rad - band - OFF) / STEP)), yb = Math.min(h, rp.y + rad + band);
+      for (let x = xa; x < xb; x += STEP) for (let y = ya; y < yb; y += STEP) {
         const d = Math.abs(Math.hypot(x - rp.x, y - rp.y) - rad);
-        if (d > 28) continue;
-        const k = 1 - d / 28;
+        if (d > band) continue;
+        const k = 1 - d / band;
         ctx.globalAlpha = k * fade * .9;
         ctx.beginPath(); ctx.arc(x, y, 1 + k * 1.3, 0, 6.2832); ctx.fill();
       }
@@ -1012,17 +1067,15 @@ function render(next, mode) {
     ctx.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
-  document.addEventListener("pointermove", e => {
-    const r = gridCanvas.getBoundingClientRect();
-    px = e.clientX - r.left; py = e.clientY - r.top;
-  });
-  document.addEventListener("pointerleave", () => { px = py = -999; });
   document.addEventListener("pointerdown", e => {
     const r = gridCanvas.getBoundingClientRect();
-    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
       gridCanvas.ping(e.clientX - r.left, e.clientY - r.top);
+      kick();
+    }
   });
-  if (!reduced) requestAnimationFrame(frame);
+  gridCanvas.kick = kick;
+  kick();
 })();
 
 /* Printing from the browser: drop the motion layer and use plain text for the name. */
