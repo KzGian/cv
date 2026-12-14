@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Infrastructure Specialist focused on DevOps and cloud engineering on AWS. CI/CD, Terraform, SageMaker.">
+<meta name="description" content="Cloud & DevOps engineer automating audit-ready infrastructure for fintech: AWS, Terraform, CI/CD and MLOps.">
 <meta property="og:type" content="profile">
-<meta property="og:title" content="Gianfranco Casetta · Infrastructure Specialist">
-<meta property="og:description" content="Infrastructure Specialist focused on DevOps and cloud engineering on AWS. CI/CD, Terraform, SageMaker.">
+<meta property="og:title" content="Gianfranco Casetta · Cloud & DevOps Engineer">
+<meta property="og:description" content="Cloud & DevOps engineer automating audit-ready infrastructure for fintech: AWS, Terraform, CI/CD and MLOps.">
 <meta property="og:url" content="https://kzgian.github.io/cv/">
 <meta property="og:image" content="https://kzgian.github.io/cv/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -261,7 +261,8 @@ section { display: flex; flex-direction: column; gap: 12px; }
   .skills-rail { display: block; order: 2; grid-column: 9 / -1; align-self: stretch; }
   #skills { position: sticky; top: 5.5rem; gap: 1.6rem; padding: 1.6rem; background: var(--sheet); border: 1px solid var(--line); border-radius: .9rem; }
   #skills h2 { font-size: clamp(1.4rem, 1.9vw, 2.2rem); }
-  #certs { order: 3; } #edu { order: 4; } #langs { order: 5; }
+  #projects { order: 3; grid-column: 1 / -1; }
+  #certs { order: 4; } #edu { order: 5; } #langs { order: 6; }
   #certs, #edu, #langs { grid-column: span 4; }
   .sheet.tracing .job:not(.has-hit) :is(h3, .meta) { opacity: .35; }
   .job h3, .meta { transition: opacity .25s; }
@@ -337,6 +338,37 @@ section { display: flex; flex-direction: column; gap: 12px; }
   .bar, .hint, .head > canvas.grid, .job.now::after { display: none; }
   .sheet { border: 0; max-width: none; width: 210mm; height: 297mm; min-height: 0; overflow: hidden; }
 }
+
+/* Selected projects: screen only, the printed CV stays one page */
+.projects { display: none; }
+@media screen {
+  .projects { display: block; }
+  .proj { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
+  .proj-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 1.2rem 3rem; align-items: center;
+    background: var(--sheet); border: 1px solid var(--line); border-radius: .9rem; padding: clamp(1.4rem, 2.4vw, 2.4rem); }
+  .proj-txt { min-width: 0; }
+  .proj-card h3 { margin: 0 0 .7rem; font-family: var(--display); font-size: clamp(1.3rem, 1.8vw, 2rem); line-height: 1.15; letter-spacing: -.015em; }
+  .proj-card p { margin: 0; color: var(--mist); font-size: 1rem; line-height: 1.55; }
+  .diag { margin: 0; }
+  .diag svg { display: block; width: 100%; height: auto; }
+  .diag text { font-family: var(--mono); text-anchor: middle; }
+  .d-box rect { fill: var(--raise); stroke: var(--line); stroke-width: 1.5; }
+  .d-box.hot rect { fill: var(--accent-soft); stroke: var(--accent); }
+  .d-t { fill: var(--paper); font-size: 14px; font-weight: 500; }
+  .d-s { fill: var(--mist); font-size: 10.5px; }
+  .d-zone rect { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 6; }
+  .d-z { fill: var(--mist); font-size: 11px; text-anchor: start !important; letter-spacing: .04em; }
+  .d-arrow line { stroke: var(--mist); stroke-width: 1.5; }
+  .d-arrow.faint line { stroke: var(--line); }
+  .d-head { fill: var(--mist); }
+  .d-l { fill: var(--mist); font-size: 11px; }
+  .d-tick { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 4; }
+  .d-trail { stroke: var(--accent); stroke-width: 2; }
+  .d-dot { fill: var(--accent); }
+}
+@media screen and (max-width: 960px) {
+  .proj-card { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 </head>
 <body>
@@ -407,13 +439,13 @@ section { display: flex; flex-direction: column; gap: 12px; }
 <script>
 const T = (en, es) => ({ en, es });
 const CV = {
-  role: "Infrastructure Specialist",
-  focus: T("DevOps and Cloud Engineering on AWS", "DevOps y Cloud Engineering en AWS"),
+  role: "Cloud & DevOps Engineer",
+  focus: T("Automating audit-ready infrastructure for fintech", "Automatizando infraestructura auditable para fintech"),
   about: T(
-    "A solid team is built by showing up for one another: what you give today is what holds each person up when the challenge arrives. I come from datacenter field support and now work on AWS infrastructure. I trust the people and the plan behind each project, technical debt included: sorting it out together is part of the job and part of growing. I care about solving things well once, with reusable solutions, so the same work isn't done twice.",
-    "Un equipo sólido se construye estando presentes unos para otros: lo que se da hoy sostiene a cada uno cuando llega el desafío. Vengo de soporte de campo de datacenter y hoy trabajo en infraestructura sobre AWS. Confío en las personas y en el plan detrás de cada proyecto, también cuando hay deuda técnica: ordenarla entre todos es parte del trabajo y de cómo se crece. Me importa resolver bien una vez, con soluciones reutilizables, para no trabajar dos veces lo mismo."
+    "I work on AWS infrastructure for a PCI DSS fintech, focused on the delivery path: how infrastructure changes and ML models reach production quickly, safely and with an audit trail behind them. I came from datacenter field support, and it still shapes how I think about failure, backups and rollback. I like solving a problem once, as a reusable piece other teams can adopt, and leaving evidence an auditor can follow.",
+    "Trabajo en infraestructura AWS para una fintech bajo PCI DSS, enfocado en el camino a producción: cómo llegan los cambios de infraestructura y los modelos de ML de forma rápida, segura y con trazabilidad de auditoría. Vengo de soporte de campo en datacenters, y eso todavía define cómo pienso en fallas, backups y rollback. Me gusta resolver un problema una sola vez, como una pieza reutilizable que otros equipos puedan adoptar, y dejar evidencia que un auditor pueda seguir."
   ),
-  place: T("Ciudad Jardín, Buenos Aires, Argentina", "Ciudad Jardín, Buenos Aires, Argentina"),
+  place: T("Buenos Aires, Argentina · UTC-3", "Buenos Aires, Argentina · UTC-3"),
   cue: T("Scroll", "Deslizá"),
   span: T("2021 – Present", "2021 – Actualidad"),
   h: {
@@ -421,10 +453,21 @@ const CV = {
     skills: T("Skills", "Skills"),
     certs: T("Certifications", "Certificaciones"),
     langs: T("Languages", "Idiomas"),
-    edu: T("Education", "Educación")
+    edu: T("Education", "Educación"),
+    projects: T("Selected projects", "Proyectos destacados")
   },
+  projectsSub: T("Conceptual architecture, no internal details", "Arquitectura conceptual, sin detalles internos"),
+  projects: [
+    { id: "delivery", title: T("Audit-ready infrastructure delivery", "Entrega de infraestructura auditable"),
+      line: T("Every infrastructure change follows the same path, and every step leaves evidence behind.", "Cada cambio de infraestructura sigue el mismo camino, y cada paso deja evidencia.") },
+    { id: "mlops", title: T("Notebook-to-production MLOps", "MLOps de notebook a producción"),
+      line: T("Data scientists push and merge; models reach each environment through the same pipeline.", "Los data scientists hacen push y merge; los modelos llegan a cada ambiente por el mismo pipeline.") },
+    { id: "scoring", title: T("Real-time scoring across accounts", "Scoring en tiempo real entre cuentas"),
+      line: T("Payments and machine learning live in separate accounts; releases are gradual and reversible.", "Pagos y machine learning viven en cuentas separadas; las releases son graduales y reversibles.") }
+  ],
   nav: [
     ["work", T("Experience", "Experiencia")],
+    ["projects", T("Projects", "Proyectos")],
     ["certs", T("Background", "Formación")],
     ["contact", T("Contact", "Contacto")]
   ],
@@ -445,27 +488,27 @@ const CV = {
       now: true,
       title: T("Infrastructure Specialist", "Infrastructure Specialist"),
       org: "Prex",
-      when: T("May 2024 – Present", "May 2024 – Actualidad"),
-      where: "CABA, Argentina",
+      when: T("Jun 2024 – Present", "Jun 2024 – Actualidad"),
+      where: T("Remote · Buenos Aires", "Remoto · Buenos Aires"),
       tasks: [
-        T("Part of the infrastructure team behind 50+ repos, one stack per country, with a hand in maintaining the shared <strong>CI/CD</strong> repo and its backend (Bitbucket Pipelines for Python, SageMaker and Terraform).",
-          "Parte del equipo de infraestructura detrás de más de 50 repos, un stack por país, colaborando en el mantenimiento del repo compartido de <strong>CI/CD</strong> y su backend (Bitbucket Pipelines para Python, SageMaker y Terraform)."),
-        T("Terraform <strong>change management</strong> automated as a team: plans and applies logged on the Jira ticket, approvals synced with the pull request, and security and audit checks built in, with no manual steps.",
-          "<strong>Gestión de cambios</strong> de Terraform automatizada en equipo: cada plan y apply queda en el ticket de Jira, las aprobaciones se sincronizan con el pull request y los chequeos de seguridad y auditoría vienen incluidos, sin pasos manuales."),
-        T("Infrastructure and release flow for a real-time <strong>fraud scoring</strong> model on SageMaker, a joint project now heading to production.",
-          "Infraestructura y flujo de release de un modelo de <strong>scoring de fraude</strong> en tiempo real sobre SageMaker, un proyecto conjunto que hoy va camino a producción."),
-        T("Maintenance automated with <strong>Rundeck and Ansible</strong>: ALB traffic shifting, instance snapshots and unattended Ubuntu patching.",
-          "Mantenimiento automatizado con <strong>Rundeck y Ansible</strong>: cambio de tráfico en ALBs, snapshots y parcheo desatendido de Ubuntu."),
-        T("Moving services from EC2 hosts to <strong>EKS</strong> pods together with the SRE team.",
-          "Migración de servicios de hosts EC2 a pods en <strong>EKS</strong>, junto al equipo de SRE."),
-        T("Day-to-day operation of core AWS (EC2, ALB, IAM, VPC, CloudWatch) and a Windows Server domain controller, troubleshooting in <strong>Datadog</strong> and Tenable scans under <strong>PCI-DSS</strong>.",
-          "Operación diaria de AWS core (EC2, ALB, IAM, VPC, CloudWatch) y de un domain controller en Windows Server, análisis de fallas en <strong>Datadog</strong> y escaneos de Tenable bajo <strong>PCI-DSS</strong>.")
+        T("Infrastructure team behind 50+ repos, one stack per country, on a multi-account AWS setup under <strong>PCI DSS</strong>.",
+          "Equipo de infraestructura detrás de más de 50 repos, un stack por país, sobre un esquema AWS multi-cuenta bajo <strong>PCI DSS</strong>."),
+        T("Took over a vendor's unfinished <strong>Terraform CI/CD</strong> and delivered it end to end: security and lint checks on every PR, change approvals synced between Jira and the pull request, and stored evidence for every apply.",
+          "Tomé una <strong>CI/CD de Terraform</strong> que un proveedor dejó inconclusa y la llevé a producción: chequeos de seguridad y lint en cada PR, aprobaciones de cambio sincronizadas entre Jira y el pull request, y evidencia guardada de cada apply."),
+        T("Designed the <strong>MLOps</strong> CI/CD that takes a notebook merge to a registered model and live inference pipelines, batch or real time, with OIDC instead of static keys.",
+          "Diseñé la CI/CD de <strong>MLOps</strong> que lleva un merge de notebook a un modelo registrado y a pipelines de inferencia productivos, batch o en tiempo real, con OIDC en vez de claves estáticas."),
+        T("Moved a production anomaly-detection model from an always-on endpoint to scheduled jobs, cutting its yearly cost by about <strong>90%</strong>.",
+          "Pasé un modelo productivo de detección de anomalías de un endpoint siempre encendido a jobs programados, y su costo anual bajó cerca de un <strong>90%</strong>."),
+        T("Lifecycle of a real-time <strong>fraud scoring</strong> endpoint across accounts: canary releases with automatic rollback, alerting and multi-AZ capacity.",
+          "Ciclo de vida de un endpoint de <strong>scoring de fraude</strong> en tiempo real entre cuentas: releases canary con rollback automático, alertas y capacidad multi-AZ."),
+        T("Maintenance automated with <strong>Rundeck and Ansible</strong>; day-to-day AWS operations, a Windows Server domain controller, <strong>Datadog</strong> troubleshooting, Tenable and Wazuh scans, and moving services to <strong>EKS</strong> alongside SRE.",
+          "Mantenimiento automatizado con <strong>Rundeck y Ansible</strong>; operación diaria de AWS, un domain controller en Windows Server, troubleshooting en <strong>Datadog</strong>, escaneos de Tenable y Wazuh, y migración de servicios a <strong>EKS</strong> junto a SRE.")
       ]
     },
     {
       title: T("Infrastructure Field Support", "Infrastructure Field Support"),
       org: "VR4",
-      when: T("Oct 2022 – Apr 2024", "Oct 2022 – Abr 2024"),
+      when: T("Dec 2022 – May 2024", "Dic 2022 – May 2024"),
       where: "CABA, Argentina",
       tasks: [
         T("On-site part replacement for <strong>NetApp</strong> systems (disks, motherboards) as part of a NetApp partner's field team.",
@@ -479,7 +522,7 @@ const CV = {
     {
       title: T("Software-Defined Datacenter Field Support", "Software-Defined Datacenter Field Support"),
       org: "Wetcom",
-      when: T("Jan 2021 – Oct 2022", "Ene 2021 – Oct 2022"),
+      when: T("Feb 2021 – Nov 2022", "Feb 2021 – Nov 2022"),
       where: "CABA, Argentina",
       tasks: [
         T("<strong>VMware</strong> operations for a pod of about 10 clients: ESXi host and VM lifecycle in vCenter, plus some vSAN.",
@@ -490,16 +533,16 @@ const CV = {
     }
   ],
   skills: [
-    { name: T("Cloud and IaC", "Cloud e IaC"), tags: ["AWS", "EKS", "SageMaker", "Terraform", "IAM", "VPC"] },
-    { name: T("CI/CD and automation", "CI/CD y automatización"), tags: ["Bitbucket Pipelines", "Git", T("Jira automation", "Automatización en Jira"), "Rundeck", "Ansible", "MLOps"] },
-    { name: T("Systems and containers", "Sistemas y contenedores"), tags: ["Ubuntu", "Docker", "Kubernetes", "Windows Server", "Active Directory"] },
-    { name: T("Security and monitoring", "Seguridad y monitoreo"), tags: ["Tenable", "PCI-DSS", "Datadog", "CloudWatch", T("Pipeline security checks", "Seguridad en pipelines")] },
-    { name: T("Datacenter", "Datacenter"), tags: ["VMware vSphere", "vSAN", "NetApp", "MetroCluster", "SAN / NAS", "Veeam B&amp;R"] }
+    { name: T("Cloud and IaC", "Cloud e IaC"), tags: ["AWS", "Terraform", T("Multi-account", "Multi-cuenta"), "IAM", "VPC"] },
+    { name: T("CI/CD and MLOps", "CI/CD y MLOps"), tags: ["Bitbucket Pipelines", "OIDC", "MLOps", T("Canary releases", "Releases canary"), "Python", "Bash"] },
+    { name: T("Automation and security", "Automatización y seguridad"), tags: ["Ansible", "Rundeck", T("Jira automation", "Automatización en Jira"), "PCI DSS", "Tenable", "Wazuh"] },
+    { name: T("Systems", "Sistemas"), tags: ["Ubuntu", "Windows Server", "Active Directory", "Datadog", "Docker"] },
+    { name: T("Datacenter", "Datacenter"), tags: ["VMware vSphere", "NetApp", "SAN / NAS", "Veeam B&amp;R"] }
   ],
   certs: [
-    { name: "AWS Certified Cloud Practitioner", by: T("AWS · Nov 2023", "AWS · Nov 2023") },
-    { name: "NetApp Certified Storage Installation Engineer", by: T("NetApp · Oct 2023", "NetApp · Oct 2023") },
-    { name: "NetApp Certified Technology Associate", by: T("NetApp · Jul 2023", "NetApp · Jul 2023") }
+    { name: "AWS Certified Cloud Practitioner", by: T("AWS · Dec 2023", "AWS · Dic 2023") },
+    { name: "NetApp Certified Storage Installation Engineer", by: T("NetApp · Nov 2023", "NetApp · Nov 2023") },
+    { name: "NetApp Certified Technology Associate", by: T("NetApp · Aug 2023", "NetApp · Ago 2023") }
   ],
   langs: [
     { name: T("Spanish", "Español"), level: T("Native", "Nativo") },
@@ -521,16 +564,76 @@ const ICON = {
 
 /* Which work each skill shows up in: skill label -> pattern matched against task text. */
 const KEYS = {
-  "AWS": "AWS|EC2|EKS|SageMaker", "EKS": "EKS", "SageMaker": "SageMaker", "Terraform": "Terraform",
-  "IAM": "\\bIAM\\b", "VPC": "\\bVPC\\b",
-  "Bitbucket Pipelines": "Bitbucket|CI/CD", "Git": "pull request|repos", "Jira automation": "Jira",
-  "Rundeck": "Rundeck", "Ansible": "Ansible", "MLOps": "SageMaker",
-  "Ubuntu": "Ubuntu", "Docker": "EKS", "Kubernetes": "EKS", "Windows Server": "Windows Server", "Active Directory": "domain controller",
-  "Tenable": "Tenable", "PCI-DSS": "PCI-DSS", "Datadog": "Datadog", "CloudWatch": "CloudWatch",
-  "Pipeline security checks": "security and audit|seguridad y auditoría",
+  "AWS": "AWS|EC2|EKS", "Terraform": "Terraform", "Multi-account": "multi-account|multi-cuenta|across accounts|entre cuentas",
+  "IAM": "AWS operations|operación diaria de AWS|multi-account|multi-cuenta", "VPC": "multi-account|multi-cuenta|multi-AZ",
+  "Bitbucket Pipelines": "CI/CD", "Git": "pull request|repos", "OIDC": "OIDC", "MLOps": "MLOps|model|modelo",
+  "Canary releases": "canary", "Python": "MLOps|notebook",
+  "Ansible": "Ansible", "Rundeck": "Rundeck", "Bash": "Rundeck|Terraform CI/CD|CI/CD de Terraform", "Jira automation": "Jira",
+  "PCI DSS": "PCI DSS", "Change management": "change approvals|aprobaciones de cambio",
+  "Pipeline security checks": "security and lint|seguridad y lint", "Tenable": "Tenable", "Wazuh": "Wazuh",
+  "Ubuntu": "Ubuntu", "Windows Server": "Windows Server", "Active Directory": "domain controller", "Datadog": "Datadog", "CloudWatch": "alerting|alertas",
+  "Docker": "EKS", "Kubernetes": "EKS",
   "VMware vSphere": "VMware|ESXi|vCenter", "vSAN": "vSAN", "NetApp": "NetApp", "MetroCluster": "MetroCluster",
   "SAN / NAS": "storage|NetApp|datastore", "Veeam B&amp;R": "Veeam"
 };
+
+/* Project diagrams: conceptual only (stages, environments, account boundaries), drawn in the active palette. */
+const DIAG = (() => {
+  const esc = s => s.replace(/&/g, "&amp;");
+  const box = (x, y, w, h, title, sub, hot) => `
+    <g class="d-box${hot ? " hot" : ""}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/>
+    <text class="d-t" x="${x + w / 2}" y="${y + (sub ? h / 2 - 3 : h / 2 + 5)}">${esc(title)}</text>
+    ${sub ? `<text class="d-s" x="${x + w / 2}" y="${y + h / 2 + 15}">${esc(sub)}</text>` : ""}</g>`;
+  const zone = (x, y, w, h, label) => `
+    <g class="d-zone"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/>
+    <text class="d-z" x="${x + 14}" y="${y + 22}">${esc(label)}</text></g>`;
+  const arrow = (x1, y1, x2, y2, label, dy = -8) => `
+    <g class="d-arrow"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#dh)"/>
+    ${label ? `<text class="d-l" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + dy}">${esc(label)}</text>` : ""}</g>`;
+  const svg = (inner, label) => `<svg viewBox="0 0 640 260" role="img" aria-label="${esc(label)}">
+    <defs><marker id="dh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="d-head"/></marker></defs>${inner}</svg>`;
+  const L = (en, es) => (lang === "es" ? es : en);
+  return {
+    delivery: () => {
+      const st = [[L("Propose", "Proponer"), "pull request"], [L("Verify", "Verificar"), L("security + lint", "seguridad + lint")],
+        [L("Approve", "Aprobar"), L("change mgmt", "gestión cambios")], [L("Apply", "Aplicar"), L("gated", "con compuerta")], [L("Record", "Registrar"), L("evidence", "evidencia")]];
+      let g = "";
+      st.forEach(([a, b], i) => {
+        const x = 8 + i * 128;
+        g += box(x, 44, 110, 70, a, b, i === 4);
+        if (i < 4) g += arrow(x + 110, 79, x + 128, 79);
+        g += `<line class="d-tick" x1="${x + 55}" y1="114" x2="${x + 55}" y2="176"/><circle class="d-dot" cx="${x + 55}" cy="182" r="4"/>`;
+      });
+      g = `<line class="d-trail" x1="63" y1="182" x2="575" y2="182"/>` + g;
+      g += `<text class="d-l" x="320" y="214">${L("every step leaves an audit trail", "cada paso deja trazabilidad de auditoría")}</text>`;
+      return svg(g, L("Change delivery flow: propose, verify, approve, apply, record", "Flujo de entrega: proponer, verificar, aprobar, aplicar, registrar"));
+    },
+    mlops: () => {
+      let g = zone(440, 8, 196, 116, L("Non-production account", "Cuenta no productiva"))
+        + zone(440, 136, 196, 116, L("Production account", "Cuenta productiva"))
+        + box(8, 94, 116, 72, L("Model repo", "Repo ML"), L("notebook + config", "notebook + config"))
+        + box(148, 94, 116, 72, "CI/CD", L("OIDC, no keys", "OIDC, sin claves"))
+        + box(288, 94, 116, 72, L("Registry", "Registro"), L("versioned model", "modelo versionado"))
+        + box(456, 40, 164, 70, "Stage", L("branches · full pipeline", "ramas · pipeline completo"))
+        + box(456, 168, 164, 70, "Prod", L("master · inference only", "master · solo inferencia"), true)
+        + arrow(124, 130, 148, 130) + arrow(264, 130, 288, 130)
+        + arrow(404, 116, 456, 76) + arrow(404, 144, 456, 202);
+      return svg(g, L("MLOps flow from model repository to stage and production accounts", "Flujo MLOps del repositorio del modelo a las cuentas de stage y producción"));
+    },
+    scoring: () => {
+      let g = zone(8, 8, 250, 244, L("Payments account · PCI scope", "Cuenta de pagos · alcance PCI"))
+        + zone(330, 8, 302, 244, L("ML account", "Cuenta de ML"))
+        + box(40, 160, 186, 72, L("Payment flow", "Flujo de pagos"), L("transaction", "transacción"))
+        + box(362, 48, 238, 70, L("Model lifecycle", "Ciclo de vida del modelo"), L("registry → release", "registro → release"))
+        + box(362, 162, 238, 70, L("Scoring endpoint", "Endpoint de scoring"), L("canary · rollback · multi-AZ", "canary · rollback · multi-AZ"), true)
+        + arrow(481, 118, 481, 162)
+        + arrow(226, 184, 362, 184, L("score request", "pedido de score"), -8)
+        + arrow(362, 210, 226, 210, L("risk score", "score de riesgo"), 18);
+      return svg(g, L("Cross-account real-time scoring between payments and ML accounts", "Scoring en tiempo real entre las cuentas de pagos y de ML"));
+    }
+  };
+})();
+
 const NAME = "Gianfranco Casetta";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const canMove = !!window.gsap && !reduced && !matchMedia("print").matches && !/[?&]static/.test(location.search);
@@ -563,7 +666,7 @@ const go = (id, center) => {
 };
 function stops() {
   const max = document.documentElement.scrollHeight - innerHeight, off = barH();
-  const ys = [0, max, ...[...document.querySelectorAll("#work, .job:not(:first-child), #certs, #contact")].map(el => yOf(el) - off)]
+  const ys = [0, max, ...[...document.querySelectorAll("#work, .job:not(:first-child), #projects, #certs, #contact")].map(el => yOf(el) - off)]
     .map(y => Math.round(Math.min(max, Math.max(0, y)))).sort((a, b) => a - b);
   return ys.filter((y, i) => i === 0 || y - ys[i - 1] > 80);
 }
@@ -718,6 +821,7 @@ function scrollFx() {
       .from(g.querySelectorAll(".tags li"), { ...rise, y: 10, scale: .7, duration: .4, ease: "back.out(2.2)", stagger: { each: .035, from: "random" } }, "<+.1");
   });
   ScrollTrigger.create({ trigger: "#skills", start: "top 70%", once: true, onEnter: demo });
+  gsap.utils.toArray(".proj-card").forEach(c => gsap.from(c, { ...rise, y: 28, scrollTrigger: once(c, "top 88%") }));
   ["#certs", "#edu", "#langs"].forEach(id => gsap.from(`${id} li`, { ...rise, y: 18, stagger: .09, scrollTrigger: once(id) }));
   gsap.from(".foot-in > *", { ...rise, y: 30, stagger: .1, scrollTrigger: once(".foot", "top 80%") });
 
@@ -742,7 +846,7 @@ function render(next, mode) {
   const job = j => `
     <li class="job${j.now ? " now" : ""}">
       <h3>${t(j.title)}</h3>
-      <div class="meta"><b>${j.org}</b><span>${t(j.when)}</span><span>${j.where}</span></div>
+      <div class="meta"><b>${j.org}</b><span>${t(j.when)}</span><span>${t(j.where)}</span></div>
       <ul class="tasks">${j.tasks.map(x => `<li>${t(x)}</li>`).join("")}</ul>
     </li>`;
   document.documentElement.lang = lang;
@@ -767,6 +871,10 @@ function render(next, mode) {
         <section id="work">
           <div class="sec-head"><h2>${t(CV.h.work)}</h2><p class="sub">${t(CV.span)}</p></div>
           <ul class="jobs">${CV.jobs.map(job).join("")}</ul>
+        </section>
+        <section id="projects" class="projects">
+          <div class="sec-head"><h2>${t(CV.h.projects)}</h2><p class="sub">${t(CV.projectsSub)}</p></div>
+          <ul class="proj">${CV.projects.map(p => `<li class="proj-card" id="p-${p.id}"><div class="proj-txt"><h3>${t(p.title)}</h3><p>${t(p.line)}</p></div><figure class="diag">${DIAG[p.id]()}</figure></li>`).join("")}</ul>
         </section>
         <section id="edu">
           <div class="sec-head"><h2>${t(CV.h.edu)}</h2></div>

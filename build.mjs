@@ -1,13 +1,13 @@
 // Builds the public site from cv.artifact.html:
-//   index.html (GSAP inlined from the local clone, works offline), the EN/ES
-//   PDFs and og.png (link preview image). Usage: node build.mjs
+//   index.html (GSAP inlined from the local clone, works offline) and the EN/ES
+//   PDFs. og.png (link preview image) is a designed file, not generated. Usage: node build.mjs
 import { readFileSync, writeFileSync, existsSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const SITE = "https://kzgian.github.io/cv/";
-const DESC = "Infrastructure Specialist focused on DevOps and cloud engineering on AWS. CI/CD, Terraform, SageMaker.";
+const DESC = "Cloud & DevOps engineer automating audit-ready infrastructure for fintech: AWS, Terraform, CI/CD and MLOps.";
 
 const here = import.meta.dirname;
 const src = readFileSync(join(here, "cv.artifact.html"), "utf8");
@@ -23,7 +23,7 @@ writeFileSync(out, `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${DESC}">
 <meta property="og:type" content="profile">
-<meta property="og:title" content="Gianfranco Casetta · Infrastructure Specialist">
+<meta property="og:title" content="Gianfranco Casetta · Cloud & DevOps Engineer">
 <meta property="og:description" content="${DESC}">
 <meta property="og:url" content="${SITE}">
 <meta property="og:image" content="${SITE}og.png">
@@ -39,6 +39,7 @@ const browser = [
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
   "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "/usr/bin/google-chrome",
 ].find(existsSync);
 if (!browser) throw new Error("No Edge/Chrome found for PDF export");
 const url = "file:///" + resolve(out).replace(/\\/g, "/");
@@ -49,5 +50,4 @@ for (const lang of ["en", "es"]) {
   run("--no-pdf-header-footer", `--print-to-pdf=${pdf}`, `${url}?static=1#${lang}`);
   console.log("wrote", pdf);
 }
-run("--window-size=1200,630", `--screenshot=${join(here, "og.png")}`, `${url}?static=1`);
-console.log("wrote og.png");
+// og.png is a designed asset (1200x627), kept as is: the build no longer screenshots the page over it.
