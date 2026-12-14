@@ -382,6 +382,7 @@ section { display: flex; flex-direction: column; gap: 12px; }
   <div class="acts">
     <div class="swatches" id="swatches" role="group" aria-label="Color palette"></div>
     <a class="pdf" data-pdf href="Gianfranco-Casetta-CV-EN.pdf" target="_blank" rel="noopener">PDF</a>
+    <a class="pdf" data-ats href="Gianfranco-Casetta-CV-ATS-EN.pdf" target="_blank" rel="noopener" title="Plain single-column PDF for applicant tracking systems" hidden>PDF ATS</a>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" id="btn-en" data-lang="en" aria-pressed="true">EN</button>
       <button type="button" id="btn-es" data-lang="es" aria-pressed="false">ES</button>
@@ -642,7 +643,8 @@ const DIAG = (() => {
 
 const NAME = "Gianfranco Casetta";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const canMove = !!window.gsap && !reduced && !matchMedia("print").matches && !/[?&]static/.test(location.search);
+const ATS = /[?&]ats/.test(location.search);
+const canMove = !ATS && !!window.gsap && !reduced && !matchMedia("print").matches && !/[?&]static/.test(location.search);
 const splitName = s => s.split(" ").map(w =>
   `<span class="w" aria-hidden="true">${[...w].map(c => `<span class="c">${c}</span>`).join("")}</span>`).join(" ");
 const gridCanvas = Object.assign(document.createElement("canvas"), { className: "grid" });
@@ -840,6 +842,7 @@ function scrollFx() {
 
 function render(next, mode) {
   lang = next;
+  if (ATS) return renderATS();
   const animate = canMove && mode === "intro";
   if (fx) { fx.revert(); fx = null; }
   tl = null;
@@ -911,6 +914,7 @@ function render(next, mode) {
         <div class="foot-links">
           <a href="https://www.linkedin.com/in/kzgian" target="_blank" rel="noopener">LinkedIn</a>
           <a class="pdf" data-pdf href="Gianfranco-Casetta-CV-EN.pdf" target="_blank" rel="noopener">PDF</a>
+          <a class="pdf" data-ats href="Gianfranco-Casetta-CV-ATS-EN.pdf" target="_blank" rel="noopener">PDF ATS</a>
           <button type="button" data-go="top">${t(CV.foot.top)}</button>
         </div>
       </div>
@@ -920,6 +924,10 @@ function render(next, mode) {
   document.getElementById("swatches").innerHTML = CV.palettes.map(([id, label, color]) =>
     `<button type="button" data-p="${id}" aria-pressed="${id === cur}" title="${t(label)}" aria-label="${t(label)}" style="--sw:${color}"></button>`).join("");
   document.querySelectorAll("[data-pdf]").forEach(a => { a.href = `Gianfranco-Casetta-CV-${lang.toUpperCase()}.pdf`; });
+  document.querySelectorAll("[data-ats]").forEach(a => {
+    a.href = `Gianfranco-Casetta-CV-ATS-${lang.toUpperCase()}.pdf`;
+    a.title = lang === "es" ? "PDF simple de una columna para sistemas ATS" : "Plain single-column PDF for applicant tracking systems";
+  });
   if (!document.querySelector(".bar .pdf").hidden) document.querySelectorAll(".foot .pdf").forEach(a => { a.hidden = false; });
   sheet.querySelector(".head").prepend(gridCanvas);
   const now = sheet.querySelector(".job.now");
@@ -1086,6 +1094,59 @@ window.addEventListener("beforeprint", () => {
   if (n) { n.textContent = NAME; n.classList.remove("live"); }
 });
 window.addEventListener("afterprint", () => render(lang, "swap"));
+
+/* ATS version (?ats=1): one column, real text, standard headings, no graphics.
+   Same content as the designed CV, with the palette kept only as heading color and rules. */
+function renderATS() {
+  const t = v => (v && typeof v === "object" && "en" in v) ? v[lang] : v;
+  const plain = s => String(s).replace(/<[^>]+>/g, "");
+  const H = { summary: T("Summary", "Perfil"), projects: T("Selected projects", "Proyectos destacados") };
+  document.documentElement.lang = lang;
+  document.title = "Gianfranco Casetta - CV";
+  document.querySelectorAll("style").forEach(s => s.remove()); /* drop the designed layout; font links stay */
+  document.body.className = "ats-body";
+  document.body.innerHTML = `<style>
+    @page { size: A4; margin: 14mm 16mm; }
+    html, body.ats-body { background: #fff !important; color: #1a1a1a; padding: 0 !important; margin: 0; }
+    .ats { font: 10.5pt/1.45 "IBM Plex Sans", Arial, sans-serif; max-width: 180mm; margin: 0 auto; }
+    .ats * { font-family: "IBM Plex Sans", Arial, sans-serif !important; } /* only standard TrueType text, no display fonts */
+    .ats h1 { font: 600 20pt/1.1 "IBM Plex Sans", Arial, sans-serif; margin: 0; color: #10201c; }
+    .ats .role { font-weight: 600; margin: 2pt 0 4pt; color: #10201c; }
+    .ats .contact { margin: 0 0 8pt; }
+    .ats h2 { font: 600 11.5pt/1.2 "IBM Plex Sans", Arial, sans-serif; text-transform: uppercase; letter-spacing: .04em;
+      color: #10201c; border-bottom: 1.5pt solid #b8a4ff; padding-bottom: 2pt; margin: 12pt 0 5pt; }
+    .ats h3 { font-size: 10.5pt; margin: 7pt 0 0; }
+    .ats p { margin: 0 0 3pt; }
+    .ats ul { margin: 2pt 0 0; padding-left: 14pt; }
+    .ats li { margin: 0 0 2pt; }
+    .ats strong { font-weight: 600; }
+    .ats .plain { list-style: none; padding: 0; }
+    .ats .ats-job { break-inside: avoid-page; }
+    .ats ul { list-style: disc; } .ats .plain { list-style: none; }
+    .ats a { color: inherit; text-decoration: none; }
+  </style>
+  <main class="ats">
+    <h1>${NAME}</h1>
+    <p class="role">${CV.role} | ${t(CV.focus)}</p>
+    <p class="contact">casettagian@gmail.com | linkedin.com/in/kzgian | ${t(CV.place)}</p>
+    <h2>${t(H.summary)}</h2>
+    <p>${t(CV.about)}</p>
+    <h2>${t(CV.h.work)}</h2>
+    ${CV.jobs.map(j => `<div class="ats-job"><h3>${t(j.title)} | ${j.org}</h3>
+      <p>${t(j.when)} | ${t(j.where)}</p>
+      <ul>${j.tasks.map(x => `<li>${t(x)}</li>`).join("")}</ul></div>`).join("")}
+    <h2>${t(CV.h.skills)}</h2>
+    <ul class="plain">${CV.skills.map(g => `<li><strong>${t(g.name)}:</strong> ${g.tags.map(x => plain(t(x))).join(", ")}</li>`).join("")}</ul>
+    <h2>${t(H.projects)}</h2>
+    <ul>${CV.projects.map(p => `<li><strong>${t(p.title)}:</strong> ${t(p.line)}</li>`).join("")}</ul>
+    <h2>${t(CV.h.certs)}</h2>
+    <ul>${CV.certs.map(c => `<li>${c.name} | ${t(c.by)}</li>`).join("")}</ul>
+    <h2>${t(CV.h.edu)}</h2>
+    <ul class="plain"><li>${t(CV.edu.name)} | ${t(CV.edu.by)}</li></ul>
+    <h2>${t(CV.h.langs)}</h2>
+    <ul class="plain">${CV.langs.map(l => `<li>${t(l.name)}: ${t(l.level)}</li>`).join("")}</ul>
+  </main>`;
+}
 
 const fromHash = () => (location.hash === "#es" ? "es" : "en");
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {

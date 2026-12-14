@@ -49,5 +49,8 @@ for (const lang of ["en", "es"]) {
   const pdf = join(here, `Gianfranco-Casetta-CV-${lang.toUpperCase()}.pdf`);
   run("--no-pdf-header-footer", `--print-to-pdf=${pdf}`, `${url}?static=1#${lang}`);
   console.log("wrote", pdf);
+  const ats = join(here, `Gianfranco-Casetta-CV-ATS-${lang.toUpperCase()}.pdf`);
+  run("--no-pdf-header-footer", `--print-to-pdf=${ats}`, `${url}?static=1&ats=1#${lang}`);
+  console.log("wrote", ats);
 }
 // og.png is a designed asset (1200x627), kept as is: the build no longer screenshots the page over it.
